@@ -26,6 +26,9 @@ const userSchema = new mongoose.Schema({
     resetPasswordExpiredAt: Date,
     verificationToken: String,
     verificationTokenExpiredAt: Date,
+    refreshToken: {
+      type:String,
+    }
 }, { timestamps: true })
 
 

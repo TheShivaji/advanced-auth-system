@@ -1,33 +1,20 @@
-const Input = ({ icon: Icon, ...props }) => {
-    return (
-        <div className="relative mb-6">
+import { useId, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 
-            {/* 🔥 Icon */}
-            <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                <Icon className="size-5 text-gray-400" />
-            </div>
-
-            {/* 🔥 Input */}
-            <input
-                {...props}
-                className="
-          w-full pl-10 pr-3 py-3
-          bg-white/5 
-          backdrop-blur-lg
-          rounded-xl 
-          border border-white/10
-          text-white 
-          placeholder-gray-500
-          
-          focus:outline-none 
-          focus:ring-2 focus:ring-gray-400
-          focus:border-gray-400
-          
-          transition-all duration-200
-        "
-            />
-        </div>
-    );
+const Input = ({ icon: Icon, label, type, id, className = "", ...props }) => {
+  const generatedId = useId();
+  const inputId = id || generatedId;
+  const [visible, setVisible] = useState(false);
+  const password = type === "password";
+  return (
+    <div className="field">
+      <label htmlFor={inputId}>{label || props.placeholder}</label>
+      <div className="field-control">
+        {Icon && <Icon className="field-icon" size={17} aria-hidden="true" />}
+        <input {...props} id={inputId} type={password && visible ? "text" : type} className={`text-input ${password ? "password-input" : ""} ${className}`} />
+        {password && <button type="button" className="password-toggle" onClick={() => setVisible(!visible)} aria-label={visible ? "Hide password" : "Show password"} aria-pressed={visible}>{visible ? <EyeOff size={17} /> : <Eye size={17} />}</button>}
+      </div>
+    </div>
+  );
 };
-
 export default Input;

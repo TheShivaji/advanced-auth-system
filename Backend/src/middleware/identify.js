@@ -1,13 +1,13 @@
 import jwt from "jsonwebtoken"
 
 export const identify = (req, res, next) => {
-    const token = req.cookies.token || req.headers.authorization?.split(" ")[1];
+    const accesstoken = req.cookies.accessToken || req.headers.authorization?.split(" ")[1];
 
-    if (!token) {
+    if (!accesstoken) {
         return res.status(401).json({ success: false, message: "Unauthorized: No token provided" });
     }
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(accesstoken, process.env.JWT_ACCESS_SECRET);
         req.userId = decoded.id;
         next();
     } catch (error) {

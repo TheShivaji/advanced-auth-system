@@ -10,30 +10,29 @@ const ForgotPasswordPage = () => {
     const [email, setEmail] = useState("");
     const [isSubmitted, setIsSubmitted] = useState(false);
 
-    const { isLoading, forgotPassword } = useAuthStore();
+    const { isLoading, forgotPassword, error } = useAuthStore();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        await forgotPassword(email);
-        setIsSubmitted(true);
+        try {
+          await forgotPassword(email);
+          setIsSubmitted(true);
+        } catch (err) {
+          console.error("Forgot password error:", err);
+        }
+        
     };
 
     return (
         <div className="relative w-full max-w-sm sm:max-w-md">
 
             {/* 🔥 Glow Border */}
-            <div className="p-[1px] rounded-2xl bg-gradient-to-r from-gray-700 via-gray-500 to-gray-700">
+            <div className="auth-card-wrap">
 
                 <motion.div
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="
-            bg-[#0f0f0f]/90 backdrop-blur-2xl
-            border border-white/10
-            rounded-2xl
-            shadow-[0_10px_40px_rgba(0,0,0,0.8)]
-            overflow-hidden
-          "
+                    className="auth-card"
                 >
                     <div className="p-8">
 
@@ -58,8 +57,10 @@ const ForgotPasswordPage = () => {
                                     required
                                 />
 
+                                {error && <p className="text-red-400 text-sm">{error}</p>}
+
                                 <motion.button
-                                    whileHover={{ scale: 1.03 }}
+                                    whileHover={{ scale: 1 }}
                                     whileTap={{ scale: 0.97 }}
                                     className="
                     w-full py-3 
@@ -118,3 +119,4 @@ const ForgotPasswordPage = () => {
 };
 
 export default ForgotPasswordPage;
+

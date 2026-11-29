@@ -30,23 +30,17 @@ const SignUpPage = () => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="
-        w-full max-w-sm sm:max-w-md
-        bg-white/10 backdrop-blur-2xl
-        border border-white/20
-        rounded-2xl
-        overflow-hidden
-      "
+            className="auth-card"
         >
             <div className="p-8">
                 <h2 className="text-3xl font-bold mb-6 text-center text-white">
-                    Create Account
-                </h2>
+                    Create your account
+                </h2><p className="form-description">A fresh start. Your own space.</p>
 
                 <form onSubmit={handleSignUp} className="space-y-4">
                     <Input
                         icon={User}
-                        type="text"
+                        type="text" autoComplete="name" required
                         placeholder="Full Name"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
@@ -54,7 +48,7 @@ const SignUpPage = () => {
 
                     <Input
                         icon={Mail}
-                        type="email"
+                        type="email" autoComplete="email" required
                         placeholder="Email Address"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
@@ -62,7 +56,7 @@ const SignUpPage = () => {
 
                     <Input
                         icon={Lock}
-                        type="password"
+                        type="password" autoComplete="new-password" minLength={6} required
                         placeholder="Password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
@@ -77,7 +71,7 @@ const SignUpPage = () => {
                     <motion.button
                         type="submit"
                         disabled={isLoading}
-                        whileHover={{ scale: 1.02 }}
+                        whileHover={{ scale: 1 }}
                         whileTap={{ scale: 0.98 }}
                         className="
               mt-2 w-full py-3 

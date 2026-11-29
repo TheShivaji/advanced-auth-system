@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, Lock, Loader } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import Input from "../components/Input";
 import { useAuthStore } from "../store/authStore";
 
@@ -11,20 +11,18 @@ const LoginPage = () => {
     const { login, isLoading, error } = useAuthStore();
     const handleLogin = async(e) => {
         e.preventDefault();
-        await login(email, password);
+        try {
+            await login(email, password);
+        } catch (error) {
+            console.error("Login error:", error);
+        }
     };
 
     return (
         <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
-            className="
-        max-w-md w-full
-        bg-white/10 backdrop-blur-2xl
-        border border-white/20
-        rounded-2xl
-        overflow-hidden
-      "
+            className="auth-card"
         >
             <div className="p-8">
 
@@ -32,13 +30,13 @@ const LoginPage = () => {
                 <h2 className="
           text-3xl font-bold text-center text-white mb-6
         ">
-                    Welcome Back
-                </h2>
+                    Welcome back
+                </h2><p className="form-description">Enter your details to access your account.</p>
 
                 <form onSubmit={handleLogin}>
                     <Input
                         icon={Mail}
-                        type="email"
+                        type="email" autoComplete="email" required
                         placeholder="Email Address"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
@@ -46,7 +44,7 @@ const LoginPage = () => {
 
                     <Input
                         icon={Lock}
-                        type="password"
+                        type="password" autoComplete="current-password" required
                         placeholder="Password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
@@ -64,7 +62,7 @@ const LoginPage = () => {
                     {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
                     {/* Button */}
                     <motion.button
-                        whileHover={{ scale: 1.03 }}
+                        whileHover={{ scale: 1 }}
                         whileTap={{ scale: 0.97 }}
                         type="submit"
                         disabled={isLoading}
@@ -80,7 +78,7 @@ const LoginPage = () => {
                         {isLoading ? (
                             <Loader className="animate-spin mx-auto" size={20} />
                         ) : (
-                            "Login"
+                            "Log in"
                         )}
                     </motion.button>
                 </form>

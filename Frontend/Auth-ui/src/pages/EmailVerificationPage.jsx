@@ -63,13 +63,7 @@ const EmailVerificationPage = () => {
         <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            className="
-        w-full max-w-sm sm:max-w-md
-        bg-white/10 backdrop-blur-2xl
-        border border-white/20
-        rounded-2xl
-        overflow-hidden
-      "
+            className="auth-card"
         >
             <div className="p-8">
                 <h2 className="text-3xl font-bold mb-4 text-center text-white">
@@ -89,31 +83,18 @@ const EmailVerificationPage = () => {
                                 key={index}
                                 ref={(el) => (inputRefs.current[index] = el)}
                                 type="text"
-                                maxLength="1"
+                                maxLength="1" inputMode="numeric" aria-label={`Verification digit ${index + 1}`}
                                 value={digit}
                                 onChange={(e) => handleChange(index, e.target.value)}
                                 onKeyDown={(e) => handleKeyDown(index, e)}
-                                className="
-                  w-12 h-12
-                  text-center text-xl font-semibold
-                  bg-black/40
-                  border border-white/20
-                  rounded-xl
-                  text-white
-
-                  focus:outline-none
-                  focus:ring-2 focus:ring-white/40
-                  focus:border-white/40
-
-                  transition
-                "
+                                className="otp-input"
                             />
                         ))}
                     </div>
                         {error && <p className="text-red-500 text-sm text-center">{error}</p>}
                     {/* 🔥 BUTTON */}
                     <motion.button
-                        whileHover={{ scale: 1.03 }}
+                        whileHover={{ scale: 1 }}
                         whileTap={{ scale: 0.97 }}
                         type="submit"
                         disabled={isLoading || code.some((d) => !d)}

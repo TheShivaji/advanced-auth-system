@@ -5,6 +5,40 @@ const API_URL = import.meta.env.MODE === "development" ? "http://localhost:3000/
 
 axios.defaults.withCredentials = true;
 
+let refreshPromise = null;
+
+axios.interceptors.response.use(
+	(response) => response,
+	async (error) => {
+		const originalRequest = error.config;
+		const status = error.response?.status;
+
+		if (
+			status === 401 &&
+			originalRequest &&
+			!originalRequest._retry &&
+			!originalRequest.url?.includes("/refresh-token") &&
+			!originalRequest.url?.includes("/login") &&
+			!originalRequest.url?.includes("/signup")
+		) {
+			originalRequest._retry = true;
+			try {
+				if (!refreshPromise) {
+					refreshPromise = axios.get(`${API_URL}/refresh-token`).finally(() => {
+						refreshPromise = null;
+					});
+				}
+				await refreshPromise;
+				return axios(originalRequest);
+			} catch (refreshError) {
+				return Promise.reject(refreshError);
+			}
+		}
+
+		return Promise.reject(error);
+	}
+);
+
 export const useAuthStore = create((set) => ({
 	user: null,
 	isAuthenticated: false,
@@ -20,9 +54,11 @@ export const useAuthStore = create((set) => ({
 			set({ user: response.data.user, isAuthenticated: true, isLoading: false });
 			
 		} catch (error) {
-			set({ error: error.response.data.message || "Error signing up", isLoading: false });
+			set({ error: error.response?.data?.message || "Error signing up", isLoading: false });
 			throw error;
-		}
+		}finally{
+      set({ isLoading: false })
+    }
 	},
 	login: async (email, password) => {
 		set({ isLoading: true, error: null });
@@ -36,9 +72,11 @@ export const useAuthStore = create((set) => ({
 			});
 			;
 		} catch (error) {
-			set({ error: error.response?.data?.message || "Error logging in", isLoading: false });
+			set({ error: error.response?.data?.message || "Error logging in",});
 			throw error;
-		}
+		}finally{
+      set({ isLoading: false })
+    }
 	},
 	verifyEmail: async (otp) => {
 		set({ isLoading: true, error: null });
@@ -47,7 +85,7 @@ export const useAuthStore = create((set) => ({
 			set({ user: response.data.user, isAuthenticated: true, isLoading: false });
 			return response.data;
 		} catch (error) {
-			set({ error: error.response.data.message || "Error verifying email", isLoading: false });
+			set({ error: error.response?.data?.message || "Error verifying email", isLoading: false });
 			throw error;
 		}
 	},
@@ -98,7 +136,7 @@ export const useAuthStore = create((set) => ({
 		} catch (error) {
 			set({
 				isLoading: false,
-				error: error.response.data.message || "Error resetting password",
+				error: error.response?.data?.message || "Error resetting password",
 			});
 			throw error;
 		}
