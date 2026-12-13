@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken"
 import { User } from "../src/models/user.model.js"
+import ApiError from "./api-error.js"
 
 export const generateAccessToken = (res, userId) => {
     const accessToken = jwt.sign({
@@ -34,10 +35,10 @@ export const generateNewAccessToken = async(refreshToken) => {
   const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
   const user = await User.findById(decoded.id);
   if (!user) {
-    throw new Error("User not found");
+    throw ApiError.unauthorized("User not found");
   }
   if(user.refreshToken !== refreshToken) {
-    throw new Error("Invalid refresh token");
+    throw ApiError.unauthorized("Invalid refresh token");
   }
   
   return user._id;

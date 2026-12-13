@@ -51,7 +51,8 @@ export const useAuthStore = create((set) => ({
 		set({ isLoading: true, error: null });
 		try {
 			const response = await axios.post(`${API_URL}/signup`, { email, password, name });
-			set({ user: response.data.user, isAuthenticated: true, isLoading: false });
+			const user = response.data.data?.user ?? response.data.user;
+			set({ user, isAuthenticated: true, isLoading: false });
 			
 		} catch (error) {
 			set({ error: error.response?.data?.message || "Error signing up", isLoading: false });
@@ -66,7 +67,7 @@ export const useAuthStore = create((set) => ({
 			const response = await axios.post(`${API_URL}/login`, { email, password });
 			set({
 				isAuthenticated: true,
-				user: response.data.user,
+				user: response.data.data?.user ?? response.data.user,
 				error: null,
 				isLoading: false,
 			});
@@ -82,7 +83,8 @@ export const useAuthStore = create((set) => ({
 		set({ isLoading: true, error: null });
 		try {
 			const response = await axios.post(`${API_URL}/verify-otp`, { otp });
-			set({ user: response.data.user, isAuthenticated: true, isLoading: false });
+			const user = response.data.data?.user ?? response.data.user;
+			set({ user, isAuthenticated: true, isLoading: false });
 			return response.data;
 		} catch (error) {
 			set({ error: error.response?.data?.message || "Error verifying email", isLoading: false });
@@ -94,7 +96,8 @@ export const useAuthStore = create((set) => ({
 		try {
 
 			const response = await axios.get(`${API_URL}/check`);
-			set({ user: response.data.user, isAuthenticated: true, isCheckingAuth: false });
+			const user = response.data.data?.user ?? response.data.user;
+			set({ user, isAuthenticated: true, isCheckingAuth: false });
 
 		} catch (error) {
 			set({

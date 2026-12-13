@@ -2,6 +2,7 @@ import express from "express";
 import authRouter from "./routes/auth.routes.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import ApiError from "../utils/api-error.js";
 
 
 const app = express();
@@ -22,13 +23,21 @@ app.use(cors({
         ) {
             callback(null, true);
         } else {
-            callback(new Error("Not allowed by CORS"));
+            callback(ApiError.forbidden("Not allowed by CORS"));
         }
     },
     credentials: true,
 }));
 
 
-app.use("/api/auth" , authRouter)
+app.use("/api/auth", authRouter);
+
+app.use((err, req, res, next) => {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+        success: false,
+        message: err.message || "Internal server error",
+    });
+});
 
 export default app;
